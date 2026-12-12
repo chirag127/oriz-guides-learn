@@ -1,4 +1,5 @@
 ---
+import { Button, buttonVariants } from '@chirag127/oriz-shell/ui/button'
 import { pageHref } from '~/lib/pagination'
 import { hubPath } from '~/lib/site'
 
@@ -10,16 +11,21 @@ interface Props {
 const { baseHref, currentPage, totalPages } = Astro.props
 const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
 const href = (n: number) => hubPath(pageHref(baseHref, n))
-const btn = 'inline-flex h-9 items-center rounded-md border px-3 text-sm'
 ---
 {totalPages > 1 && (
   <nav aria-label="Pagination" class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-    {currentPage > 1 ? <a href={href(currentPage - 1)} class={`${btn} font-medium hover:bg-muted`}>Previous</a> : <span class={`${btn} text-muted-foreground opacity-50`}>Previous</span>}
+    {currentPage > 1
+      ? <a href={href(currentPage - 1)} class={buttonVariants({ variant: 'outline' })}>Previous</a>
+      : <Button variant="outline" disabled>Previous</Button>}
     <ol class="flex items-center gap-1">
       {pages.map((n) => (
-        <li><a href={href(n)} aria-current={n === currentPage ? 'page' : undefined} class:list={['inline-flex size-9 items-center justify-center rounded-md text-sm', n === currentPage ? 'bg-primary font-medium text-primary-foreground' : 'border hover:bg-muted']}>{n}</a></li>
+        <li>
+          <a href={href(n)} aria-current={n === currentPage ? 'page' : undefined} class={buttonVariants({ variant: n === currentPage ? 'default' : 'outline', size: 'icon' })}>{n}</a>
+        </li>
       ))}
     </ol>
-    {currentPage < totalPages ? <a href={href(currentPage + 1)} class={`${btn} font-medium hover:bg-muted`}>Next</a> : <span class={`${btn} text-muted-foreground opacity-50`}>Next</span>}
+    {currentPage < totalPages
+      ? <a href={href(currentPage + 1)} class={buttonVariants({ variant: 'outline' })}>Next</a>
+      : <Button variant="outline" disabled>Next</Button>}
   </nav>
 )}
