@@ -1,0 +1,10 @@
+---
+import { categoryPageParams } from '~/lib/routes'
+import { categoryProps } from '~/lib/listings'
+import ListingPage from '~/layouts/ListingPage.astro'
+
+export function getStaticPaths() {
+  return categoryPageParams().map(({ slug, n }) => ({ params: { slug, n }, props: categoryProps(slug, Number(n)) }))
+}
+---
+<ListingPage {...Astro.props} />

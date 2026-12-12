@@ -1,6 +1,6 @@
 ---
 type: Reference
-description: How the learn hub site is built, checked and deployed (Next.js static export, build-time MDX, assets-only Worker).
+description: How the learn hub site is built, checked and deployed (Astro 7 static site, MDX content collection, assets-only Worker).
 tags: [site, nextjs, mdx, cloudflare, ci]
 generated:
   by: claude
@@ -9,13 +9,12 @@ generated:
 
 # Site
 
-## Stack (2026-12-11)
+## Stack (2026-12-12)
 
-- Next.js 16 static export, `basePath` `/blog/learn`, `trailingSlash: true`. Output in `out/`.
-- Shell, header (global oriz.in sections and gear), left sidebar and phone drawer come from `@chirag127/layout`. SEO helpers from `@chirag127/seo`, consent from `@chirag127/consent`, ads from `@chirag127/ads`. All four are vendored tarballs in `vendor/`, copied from `.tarballs/` in the `chirag127/oriz-kit` repo. No build step reads a sibling repo, so the hub builds on its own inside the umbrella (`chirag127/oriz-guides`, `hubs/oriz-blog-learn/`).
-- MDX is compiled at build time with `@mdx-js/mdx` `evaluate` in `lib/mdx.ts`. No MDX runtime ships to the browser. `fumadocs-core` is used only for frontmatter parsing.
-  - Why not `fumadocs-mdx`: its collection API changed in 16.x (macro collections) and its install stalled on this machine. Direct `@mdx-js/mdx` is simpler and has no generated `.source/` folder. Revisit if docs-style features are needed.
-- Remark plugins: `remark-gfm`, `lib/remark-mermaid.ts` (fenced `mermaid` to `<Mermaid>`), `lib/remark-glossary.ts` (first use of each term to `<Term>`, native HTML popover, no JS), `lib/remark-headings.ts` (heading ids and the TOC).
+- Astro 7 static output, `base` `/blog/learn`, `trailingSlash: always`. Output in `dist/`, then Pagefind runs on it.
+- Look copies oriz-finance: shared `@chirag127/oriz-shell` header, footer and breadcrumbs, `@chirag127/oriz-design` tokens, both linked with `file:../oriz-kit/packages/...`. Left sidebar is `src/components/HubSidebar.astro`.
+- Posts: Astro content collection `posts` (`src/content.config.ts`, glob over `content/`, id = frontmatter slug). `src/lib/posts.ts` validates frontmatter. Remark plugins `remark-mermaid` and `remark-glossary` are set in `astro.config.mjs`.
+- Charts and Mermaid are React islands with `client:visible`. Build with npm (`npm install --legacy-peer-deps`), not pnpm.
 
 ## Content rules the build enforces (`lib/posts.ts`)
 
@@ -41,18 +40,11 @@ generated:
 
 ## Commands
 
-| Job | Command | Healthy output |
-| --- | --- | --- |
-| Type-check | `pnpm typecheck` | no output, exit 0 |
-| Lint | `pnpm lint` | `No fixes applied.` |
-| Tests | `pnpm test` | `Tests 8 passed` |
-| Build | `pnpm build` | `postbuild: OK` (also fails above 19,000 files) |
-| JS budget | `pnpm check:budget` | `Budget OK (limit 300 KB gzip per page, ...)` |
-| Preview | `PORT=47391 pnpm preview` | serves `out/` at `/blog/learn/` |
-| Deploy | `pnpm deploy` | workers.dev only; the oriz.in route is added by the Finalize stage |
-
-## Gotchas
-
-- Many parallel `pnpm install` runs on the shared store stalled at the linking step on 2026-12-11. A private store fixed it: `pnpm install --store-dir %TEMP%/learn-pnpm-store`.
-- Chunk URLs in HTML are percent-encoded (`%5Bslug%5D`); `scripts/check-budget.ts` decodes them before reading files.
-- `next-env.d.ts` is generated and git-ignored, so Biome skips it.
+| Job | Command |
+| --- | --- |
+| Type-check | `npm run typecheck` |
+| Lint | `npm run lint` |
+| Tests | `npm test` |
+| Build | `npm run build` (Astro, then Pagefind) |
+| Preview | `npx astro preview --port <free port>` |
+| Deploy | `npm run deploy` (workers.dev only) |

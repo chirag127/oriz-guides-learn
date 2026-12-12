@@ -1,4 +1,4 @@
-/blog/learn/_next/static/*
+/blog/learn/_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
 /blog/learn/pagefind/*

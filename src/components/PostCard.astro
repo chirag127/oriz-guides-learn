@@ -1,0 +1,28 @@
+---
+import type { PostSummary } from '~/lib/posts'
+import { hubPath } from '~/lib/site'
+import { findCategory, findSubcategory } from '~/lib/taxonomy'
+
+interface Props {
+  post: PostSummary
+}
+const { post } = Astro.props
+const category = findCategory(post.category)
+const sub = findSubcategory(post.category, post.subcategory)
+---
+<article class="flex h-full flex-col justify-between rounded-lg border bg-card p-4 hover:bg-muted/50">
+  <div>
+    <div class="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+      {post.type === 'pillar' && <span class="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">Pillar guide</span>}
+      {category && <a href={hubPath(`/${category.slug}/`)} class="hover:underline">{category.title}</a>}
+      {sub && (<><span aria-hidden="true">/</span><a href={hubPath(`/${post.category}/${sub.slug}/`)} class="hover:underline">{sub.title}</a></>)}
+    </div>
+    <h2 class="text-lg font-semibold leading-snug"><a href={hubPath(`/${post.slug}/`)} class="hover:underline">{post.title}</a></h2>
+    <p class="mt-2 line-clamp-3 text-sm text-muted-foreground">{post.description}</p>
+  </div>
+  <p class="mt-4 flex flex-wrap gap-x-3 border-t pt-3 text-sm text-muted-foreground">
+    <time datetime={post.updated}>Updated {post.updated}</time>
+    <span aria-hidden="true">·</span>
+    <span>{post.readingMinutes} min read</span>
+  </p>
+</article>

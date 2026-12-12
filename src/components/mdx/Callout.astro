@@ -1,0 +1,17 @@
+---
+interface Props {
+  type?: 'info' | 'warning' | 'tip' | 'success'
+  title?: string
+}
+const { type = 'info', title } = Astro.props
+const styles = {
+  info: 'border-sky-500/40 bg-sky-500/5',
+  warning: 'border-amber-500/50 bg-amber-500/5',
+  tip: 'border-violet-500/40 bg-violet-500/5',
+  success: 'border-emerald-500/40 bg-emerald-500/5',
+}
+---
+<aside class:list={['my-6 rounded-lg border border-l-4 p-4 text-base', styles[type] ?? styles.info]}>
+  {title && <p class="mb-1 font-semibold">{title}</p>}
+  <div class="space-y-2 [&_a]:underline"><slot /></div>
+</aside>

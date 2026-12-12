@@ -1,0 +1,22 @@
+---
+import { BASE_PATH } from '~/lib/site'
+---
+<div id="learn-search" class="mt-6" data-base={BASE_PATH}></div>
+<script is:inline>
+  (function () {
+    var el = document.getElementById('learn-search')
+    if (!el) return
+    var base = el.getAttribute('data-base')
+    var css = document.createElement('link')
+    css.rel = 'stylesheet'
+    css.href = base + '/pagefind/pagefind-ui.css'
+    document.head.appendChild(css)
+    var js = document.createElement('script')
+    js.src = base + '/pagefind/pagefind-ui.js'
+    js.onload = function () {
+      new window.PagefindUI({ element: '#learn-search', showImages: false, baseUrl: base + '/', translations: { placeholder: 'Search learn guides' } })
+    }
+    js.onerror = function () { el.hidden = true }
+    document.head.appendChild(js)
+  })()
+</script>

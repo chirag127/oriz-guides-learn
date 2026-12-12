@@ -1,0 +1,13 @@
+---
+import { filledSubcategories } from '~/lib/routes'
+import { subcategoryProps } from '~/lib/listings'
+import ListingPage from '~/layouts/ListingPage.astro'
+
+export function getStaticPaths() {
+  return filledSubcategories().map(({ category, sub }) => ({
+    params: { slug: category, sub },
+    props: subcategoryProps(category, sub, 1),
+  }))
+}
+---
+<ListingPage {...Astro.props} />

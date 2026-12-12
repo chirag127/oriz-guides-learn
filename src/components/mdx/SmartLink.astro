@@ -1,0 +1,12 @@
+---
+import { getAllPosts } from '~/lib/posts'
+import { BASE_PATH } from '~/lib/site'
+
+// Content links use flat /blog/<slug>/. When <slug> is a post in this hub they point at /blog/learn/<slug>/.
+const { href = '', ...rest } = Astro.props as { href?: string; [key: string]: unknown }
+const slugs = new Set(getAllPosts().map((p) => p.slug))
+const external = /^https?:\/\//.test(href)
+const slug = /^\/blog\/([a-z0-9-]+)\/?$/i.exec(href)?.[1]
+const to = !external && slug && slugs.has(slug) ? `${BASE_PATH}/${slug}/` : href
+---
+<a href={to} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined} {...rest}><slot /></a>

@@ -1,0 +1,15 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { hubPath } from '~/lib/site'
+---
+<BaseLayout title="Page not found | Oriz Learn" noindex>
+  <div class="mx-auto max-w-xl py-16 text-center">
+    <p class="text-muted-foreground">404</p>
+    <h1 class="mt-2 text-3xl font-bold">Page not found</h1>
+    <p class="mt-3 text-muted-foreground">This guide may have moved. Try the learn home page or search with Ctrl+K.</p>
+    <p class="mt-6 flex justify-center gap-3">
+      <a href={hubPath('/')} class="inline-flex h-10 items-center rounded-md bg-primary px-4 font-medium text-primary-foreground">Learn home</a>
+      <a href="https://oriz.in/blog/" class="inline-flex h-10 items-center rounded-md border px-4">All blogs</a>
+    </p>
+  </div>
+</BaseLayout>

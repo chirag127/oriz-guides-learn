@@ -1,0 +1,50 @@
+---
+import Breadcrumbs from '@chirag127/oriz-shell/Breadcrumbs.astro'
+import { crumbItems, type Crumb } from '~/lib/jsonld'
+import { paginate } from '~/lib/pagination'
+import type { PostSummary } from '~/lib/posts'
+import { PAGE_SIZE } from '~/lib/site'
+import HubSidebar from './HubSidebar.astro'
+import Pagination from './Pagination.astro'
+import PostCard from './PostCard.astro'
+import Search from './Search.astro'
+
+interface Props {
+  title: string
+  description: string
+  crumbs: Crumb[]
+  posts: PostSummary[]
+  page: number
+  baseHref: string
+  category?: string
+  chips?: { label: string; href: string; count: number }[]
+  search?: boolean
+}
+const { title, description, crumbs, posts, page, baseHref, category = '', chips = [], search = false } = Astro.props
+const slice = paginate(posts, page, PAGE_SIZE)
+---
+<div class="flex w-full flex-col lg:flex-row lg:gap-8">
+  <HubSidebar category={category} />
+  <div class="min-w-0 flex-1">
+    <Breadcrumbs items={crumbItems(crumbs)} />
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+    <p class="mt-2 max-w-3xl text-lg text-muted-foreground">{description}</p>
+    {slice.totalPages > 1 && <p class="mt-1 text-sm text-muted-foreground">Page {slice.currentPage} of {slice.totalPages}</p>}
+    {search && <Search />}
+    {chips.length > 0 && (
+      <nav aria-label="Topics" id="topics" class="mt-6 flex flex-wrap gap-2">
+        {chips.map((c) => c.count > 0
+          ? <a href={c.href} class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm hover:bg-muted">{c.label}<span class="text-xs tabular-nums text-muted-foreground">{c.count}</span></a>
+          : <span class="inline-flex items-center rounded-full border border-dashed px-3 py-1 text-sm text-muted-foreground" title="Guides coming soon">{c.label}</span>)}
+      </nav>
+    )}
+    {slice.items.length === 0
+      ? <p class="mt-6 rounded-lg border border-dashed p-6 text-muted-foreground">Guides for this topic are being written. Check back soon.</p>
+      : (
+        <ul class="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))]">
+          {slice.items.map((p) => <li><PostCard post={p} /></li>)}
+        </ul>
+      )}
+    <Pagination baseHref={baseHref} currentPage={slice.currentPage} totalPages={slice.totalPages} />
+  </div>
+</div>

@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { extractFaqFromMarkdown } from '@/lib/faq';
-import { extractGlossaryForText, lookupGlossaryTerm } from '@/lib/glossary';
-import { compilePost } from '@/lib/mdx';
-import { pageHref, paginate, totalPageCount } from '@/lib/pagination';
-import { getAllPosts, getPost, postsInCategory, postsInSubcategory } from '@/lib/posts';
-import { selectRelatedPosts } from '@/lib/related';
-import { CATEGORIES, findCategory, findSubcategory } from '@/lib/taxonomy';
-import { resolveToolLink } from '@/lib/tools';
+import { extractFaqFromMarkdown } from '~/lib/faq';
+import { extractGlossaryForText, lookupGlossaryTerm } from '~/lib/glossary';
+import { pageHref, paginate, totalPageCount } from '~/lib/pagination';
+import { getAllPosts, getPost, postsInCategory, postsInSubcategory } from '~/lib/posts';
+import { selectRelatedPosts } from '~/lib/related';
+import { CATEGORIES, findCategory, findSubcategory } from '~/lib/taxonomy';
+import { resolveToolLink } from '~/lib/tools';
 
 describe('taxonomy and posts', () => {
   it('loads all content posts with valid frontmatter and unique slugs', () => {
@@ -18,15 +17,6 @@ describe('taxonomy and posts', () => {
       expect(post.tldr.length).toBeGreaterThan(20);
       expect(post.sources.length).toBeGreaterThan(0);
       expect(getPost(post.slug)?.title).toBe(post.title);
-    }
-  });
-
-  it('compiles every MDX post at build time and collects headings', async () => {
-    const posts = getAllPosts();
-    for (const post of posts) {
-      const compiled = await compilePost(post.body, post.file);
-      expect(typeof compiled.Content).toBe('function');
-      expect(compiled.toc.length).toBeGreaterThan(0);
     }
   });
 

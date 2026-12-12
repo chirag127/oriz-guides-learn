@@ -1,0 +1,12 @@
+---
+import Listing from '~/components/Listing.astro'
+import { breadcrumbJsonLd } from '~/lib/jsonld'
+import type { ListingProps } from '~/lib/listings'
+import BaseLayout from './BaseLayout.astro'
+
+const p = Astro.props as ListingProps
+const title = p.page > 1 ? `${p.title} (page ${p.page})` : p.title
+---
+<BaseLayout title={`${title} | Oriz Learn`} description={p.description} jsonLd={[breadcrumbJsonLd(p.crumbs)]}>
+  <Listing {...p} />
+</BaseLayout>

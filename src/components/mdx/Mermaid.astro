@@ -1,0 +1,11 @@
+---
+import { MermaidImpl } from './MermaidImpl'
+
+interface Props {
+  chart: string
+}
+const { chart } = Astro.props
+---
+<div class="my-6 overflow-x-auto rounded-lg border bg-card p-4" data-mermaid>
+  <MermaidImpl client:visible chart={chart} />
+</div>

@@ -1,0 +1,46 @@
+---
+import '~/styles/global.css'
+import Base from '@chirag127/oriz-shell/BaseLayout.astro'
+import Footer from '@chirag127/oriz-shell/Footer.astro'
+import Header from '@chirag127/oriz-shell/Header.astro'
+import type { JsonLdObject } from '~/lib/jsonld'
+import { hubPath, ORIGIN_URL, SITE_CONFIG } from '~/lib/site'
+import { CATEGORIES } from '~/lib/taxonomy'
+
+interface Props {
+  title?: string
+  description?: string
+  noindex?: boolean
+  jsonLd?: JsonLdObject[]
+}
+const {
+  title = `${SITE_CONFIG.name}: ${SITE_CONFIG.tagline}`,
+  description = SITE_CONFIG.description,
+  noindex = false,
+  jsonLd = [],
+} = Astro.props
+
+const SHORT: Record<string, string> = {
+  exams: 'Exams',
+  'study-skills': 'Study skills',
+  english: 'English',
+  languages: 'Languages',
+  'science-space': 'Science',
+  history: 'History',
+  'culture-festivals': 'Culture',
+  'books-reading': 'Books',
+}
+const nav = CATEGORIES.map((c) => ({ label: SHORT[c.slug] ?? c.title, href: hubPath(`/${c.slug}/`) }))
+const more = [
+  { label: 'All oriz.in blogs', href: `${ORIGIN_URL}/blog/` },
+  { label: 'Free tools', href: `${ORIGIN_URL}/tools/` },
+  { label: 'Privacy policy', href: `${ORIGIN_URL}/legal/privacy/` },
+  { label: 'Source code (MIT)', href: 'https://github.com/chirag127/oriz-blog-learn' },
+]
+---
+<Base title={title} description={description} siteName={SITE_CONFIG.name} siteUrl={SITE_CONFIG.url} jsonLd={jsonLd} noindex={noindex}>
+  <link slot="head" rel="icon" type="image/svg+xml" href={hubPath('/favicon.svg')} />
+  <Header slot="header" name={SITE_CONFIG.name} homeHref={hubPath('/')} badge="LRN" section="Learn" nav={nav} navLabel="Topics" allLabel="Learn home" />
+  <slot />
+  <Footer slot="footer" name={SITE_CONFIG.name} blurb="Plain-English guides to exams, study skills, languages, science, space, history, culture and reading. Free, with sources on every page." sectionTitle="Learn categories" links={nav} more={more} credit="Content checked against official sources on the date shown on each page." />
+</Base>

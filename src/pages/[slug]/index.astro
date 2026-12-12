@@ -1,0 +1,17 @@
+---
+import ListingPage from '~/layouts/ListingPage.astro'
+import PostPage from '~/layouts/PostPage.astro'
+import { categoryProps } from '~/lib/listings'
+import { getAllPosts } from '~/lib/posts'
+import { CATEGORIES } from '~/lib/taxonomy'
+
+export function getStaticPaths() {
+  return [
+    ...CATEGORIES.map((c) => ({ params: { slug: c.slug }, props: { kind: 'category' as const } })),
+    ...getAllPosts().map((p) => ({ params: { slug: p.slug }, props: { kind: 'post' as const } })),
+  ]
+}
+const { slug } = Astro.params
+const { kind } = Astro.props
+---
+{kind === 'category' ? <ListingPage {...categoryProps(slug as string, 1)} /> : <PostPage slug={slug as string} />}
