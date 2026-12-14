@@ -79,3 +79,12 @@ describe('build-time features', () => {
     expect(resolveToolLink('unknown', 'x').href).toBe('https://oriz.in/tools/');
   });
 });
+
+describe('checklist extraction', () => {
+  it('reads only the first bullet list under a checklist heading', async () => {
+    const { extractChecklist } = await import('~/lib/checklist');
+    const md = '## Intro\n\n- not this\n\n## Quick checklist\n\n- [ ] One\n- [x] Two\n\n## Next\n\n- other';
+    expect(extractChecklist(md)).toEqual({ title: 'Quick checklist', items: ['One', 'Two'] });
+    expect(extractChecklist('## Intro\n\n- a\n- b')).toBeNull();
+  });
+});

@@ -3,6 +3,7 @@ import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { remarkChecklist } from './src/lib/remark-checklist.ts';
 import { remarkGlossary } from './src/lib/remark-glossary.ts';
 import { remarkMermaid } from './src/lib/remark-mermaid.ts';
 
@@ -13,7 +14,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   build: { format: 'directory' },
-  integrations: [react(), mdx({ remarkPlugins: [remarkMermaid, remarkGlossary] })],
+  integrations: [react(), mdx({ remarkPlugins: [remarkMermaid, remarkGlossary, remarkChecklist] })],
   vite: {
     plugins: [tailwindcss()],
     resolve: {

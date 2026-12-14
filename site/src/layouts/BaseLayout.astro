@@ -8,6 +8,7 @@ import { CATEGORIES } from '~/lib/taxonomy'
 interface Props {
   summary?: string;
   checklist?: readonly string[];
+  checklistTitle?: string;
   sources?: readonly (string | { label: string; href: string })[];
   related?: readonly { title: string; href: string; description?: string }[];
   title?: string
@@ -42,6 +43,7 @@ const more = [
 const guide = {
   summary: Astro.props.summary,
   checklist: Astro.props.checklist,
+  checklistTitle: Astro.props.checklistTitle,
   sources: Astro.props.sources,
   related: Astro.props.related,
 };

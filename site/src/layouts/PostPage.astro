@@ -8,6 +8,7 @@ import SmartLink from '~/components/mdx/SmartLink.astro'
 import Term from '~/components/mdx/Term.astro'
 import ToolLink from '~/components/mdx/ToolLink.astro'
 import HubSidebar from '~/components/HubSidebar.astro'
+import { extractChecklist } from '~/lib/checklist'
 import { extractFaqFromMarkdown } from '~/lib/faq'
 import { extractGlossaryForText } from '~/lib/glossary'
 import { articleJsonLd, breadcrumbJsonLd, crumbItems, faqPageJsonLd, hubCrumbs, type JsonLdObject } from '~/lib/jsonld'
@@ -23,7 +24,7 @@ if (!post) throw new Error(`Unknown post ${slug}`)
 const entry = await getEntry('posts', slug)
 if (!entry) throw new Error(`No content entry for ${slug}`)
 const { Content, headings } = await render(entry)
-const toc = headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text }))
+
 const category = findCategory(post.category)
 const sub = findSubcategory(post.category, post.subcategory)
 const crumbs = hubCrumbs(
@@ -31,7 +32,13 @@ const crumbs = hubCrumbs(
   { label: sub?.title ?? post.subcategory, href: `/${post.category}/${post.subcategory}/` },
   { label: post.title, href: `/${post.slug}/` },
 )
-const related = selectRelatedPosts(post, getAllPosts(), 4).map(toSummary)
+const related = selectRelatedPosts(post, getAllPosts(), 4)
+  .map(toSummary)
+  .map((r) => ({ title: r.title, href: hubPath('/' + r.slug + '/'), description: r.description }))
+const checklist = extractChecklist(post.body)
+const toc = headings
+  .filter((h) => h.depth === 2 && !(checklist && h.text === checklist.title))
+  .map((h) => ({ id: h.slug, label: h.text }))
 const glossary = extractGlossaryForText(post.body, 12)
 const faq = extractFaqFromMarkdown(post.body)
 const jsonLd: JsonLdObject[] = [
@@ -46,16 +53,15 @@ const jsonLd: JsonLdObject[] = [
   breadcrumbJsonLd(crumbs),
   ...(faq.length > 0 ? [faqPageJsonLd(faq)] : []),
 ]
-const host = (url: string) => {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '')
-  } catch {
-    return url
-  }
-}
 const components = { a: SmartLink, Callout, Chart, Mermaid, Term, ToolLink }
 ---
-<BaseLayout title={`${post.title} | Oriz Learn`} description={post.description} jsonLd={jsonLd}>
+<BaseLayout title={`${post.title} | Oriz Learn`} description={post.description} jsonLd={jsonLd}
+  summary={post.tldr}
+  checklist={checklist?.items}
+  checklistTitle={checklist?.title}
+  sources={post.sources}
+  related={related}
+>
   <div class="flex w-full flex-col lg:flex-row lg:gap-8">
     <HubSidebar category={post.category} toc={toc} />
     <article class="min-w-0 flex-1" data-pagefind-body>
@@ -68,10 +74,6 @@ const components = { a: SmartLink, Callout, Chart, Mermaid, Term, ToolLink }
         <span>Updated <time datetime={post.updated}>{post.updated}</time></span>
         <span>{post.readingMinutes} min read</span>
       </p>
-      <section aria-label="TL;DR summary" class="my-6 max-w-3xl rounded-lg border bg-card p-4">
-        <p class="mb-1 text-sm font-semibold text-muted-foreground">TL;DR</p>
-        <p>{post.tldr}</p>
-      </section>
       <div class="article-body"><Content components={components} /></div>
       {glossary.length > 0 && (
         <section aria-labelledby="post-glossary" data-pagefind-ignore="all" class="mt-10 rounded-lg border bg-card p-5">
@@ -84,29 +86,6 @@ const components = { a: SmartLink, Callout, Chart, Mermaid, Term, ToolLink }
               </div>
             ))}
           </dl>
-        </section>
-      )}
-      <section aria-labelledby="sources" data-pagefind-ignore="all" class="mt-10 border-t pt-6">
-        <h2 id="sources" class="text-xl font-semibold">Sources</h2>
-        <p class="mt-1 text-sm text-muted-foreground">Checked on {post.lastChecked}. Rules and fees change; confirm on the official page before you act.</p>
-        <ol class="mt-3 list-decimal space-y-1 pl-6">
-          {post.sources.map((s) => (<li><a href={s} target="_blank" rel="noopener noreferrer" class="break-all underline">{host(s)}<span class="sr-only"> (opens in a new tab)</span></a></li>))}
-        </ol>
-      </section>
-      {related.length > 0 && (
-        <section aria-labelledby="related" data-pagefind-ignore="all" class="mt-10 border-t pt-8">
-          <h2 id="related" class="text-xl font-semibold">Related guides in Learn</h2>
-          <ul class="mt-4 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))]">
-            {related.map((r) => (
-              <li>
-                <a href={hubPath(`/${r.slug}/`)} class="block h-full rounded-lg border bg-card p-4 hover:bg-muted/50">
-                  <p class="text-sm text-muted-foreground">{r.type === 'pillar' ? 'Pillar guide' : 'Guide'} · {r.readingMinutes} min read</p>
-                  <p class="mt-1 font-medium">{r.title}</p>
-                  <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">{r.description}</p>
-                </a>
-              </li>
-            ))}
-          </ul>
         </section>
       )}
     </article>
