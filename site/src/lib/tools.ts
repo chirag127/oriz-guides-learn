@@ -41,7 +41,7 @@ const TOOL_MAP: Record<string, ToolDestination> = {
     description: 'Study with spaced-repetition flashcards in your browser.',
   },
   'learning/quiz': {
-    href: 'https://oriz.in/learning/quiz/',
+    href: 'https://oriz.in/learn/mock-tests/',
     appName: 'Oriz Learning',
     description: 'Practise timed quizzes and check your answers locally.',
   },
@@ -51,12 +51,12 @@ const TOOL_MAP: Record<string, ToolDestination> = {
     description: 'Resize and compress photos or scans to an exact KB target on your device.',
   },
   'text/markdown-preview': {
-    href: 'https://oriz.in/text/markdown/',
+    href: 'https://oriz.in/tools/text/markdown-editor/',
     appName: 'Oriz Text',
     description: 'Write and preview Markdown notes locally without uploading anything.',
   },
   'text/readability': {
-    href: 'https://oriz.in/text/readability/',
+    href: 'https://oriz.in/tools/text/readability/',
     appName: 'Oriz Text',
     description: 'Check sentence length, reading grade and plain-English clarity.',
   },
