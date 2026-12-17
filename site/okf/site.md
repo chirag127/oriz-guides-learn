@@ -12,7 +12,7 @@ generated:
 ## Stack (2026-12-12)
 
 - Astro 7 static output, `base` `/blog/learn`, `trailingSlash: always`. Output in `dist/`, then Pagefind runs on it.
-- Look copies oriz-finance: shared `@chirag127/oriz-shell` header, footer and breadcrumbs, `@chirag127/oriz-design` tokens, both linked with `file:../oriz-kit/packages/...`. Left sidebar is `src/components/HubSidebar.astro`.
+- Look copies oriz-finance: shared `@chirag127/oriz-shell` header, footer and breadcrumbs, `@chirag127/oriz-design` tokens, both linked with `file:../../../../../../oriz-misc/subs/oriz-kit/packages/...`. Left sidebar is `src/components/HubSidebar.astro`.
 - Posts: Astro content collection `posts` (`src/content.config.ts`, glob over `content/`, id = frontmatter slug). `src/lib/posts.ts` validates frontmatter. Remark plugins `remark-mermaid` and `remark-glossary` are set in `astro.config.mjs`.
 - Charts and Mermaid are React islands with `client:visible`. Build with npm (`npm install --legacy-peer-deps`), not pnpm.
 
