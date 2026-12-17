@@ -23,4 +23,4 @@ Details are in `okf/site.md`. Agent rules are in `AGENTS.md`.
 
 ## License
 
-MIT
+AGPL-3.0-or-later
